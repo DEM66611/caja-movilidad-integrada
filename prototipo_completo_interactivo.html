@@ -1,0 +1,915 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prototipo Interactivo Completo v2.0 — POS Tarjeta de Movilidad Integrada</title>
+<style>
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
+    background: #111827;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    color: #F8FAFC;
+  }
+  .kiosk-bezel {
+    width: 780px;
+    max-width: 100%;
+    background: #1F2937;
+    border-radius: 22px;
+    padding: 18px;
+    box-shadow: 0 25px 60px rgba(0,0,0,0.65), inset 0 1px 1px rgba(255,255,255,0.12);
+    border: 2px solid #374151;
+  }
+  .screen {
+    width: 100%;
+    min-height: 920px;
+    background: #0B1220;
+    border-radius: 14px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    border: 2px solid #1E293B;
+  }
+  .screen.amber-mode {
+    background: #FFB300;
+    color: #111827;
+    border-color: #92400E;
+  }
+  .screen.green-mode {
+    background: #14532D;
+    color: #FFFFFF;
+    border-color: #22C55E;
+  }
+  /* Top System Bar */
+  .topbar {
+    background: #0F172A;
+    border-bottom: 3px solid #0EA5E9;
+    padding: 14px 22px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .screen.amber-mode .topbar {
+    background: #78350F;
+    border-bottom-color: #451A03;
+    color: #FFFFFF;
+  }
+  .screen.green-mode .topbar {
+    background: #052E16;
+    border-bottom-color: #4ADE80;
+    color: #FFFFFF;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .mi-logo {
+    width: 46px;
+    height: 46px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #10B981, #0284C7, #F59E0B, #E11D48);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    font-size: 20px;
+    color: #FFFFFF;
+    letter-spacing: -1px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.4);
+    border: 2px solid #FFFFFF;
+  }
+  .brand-text .title {
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: 0.4px;
+    color: #FFFFFF;
+  }
+  .brand-text .sub {
+    font-size: 12px;
+    color: #CBD5E1;
+    font-weight: 600;
+  }
+  .meta-right {
+    text-align: right;
+    font-size: 12.5px;
+    color: #E2E8F0;
+    line-height: 1.35;
+  }
+  .meta-right strong { color: #38BDF8; font-size: 13.5px; }
+  .screen.amber-mode .meta-right strong { color: #FDE68A; }
+  .screen.green-mode .meta-right strong { color: #86EFAC; }
+
+  /* Stepper Bar */
+  .stepper {
+    background: #162033;
+    padding: 12px 22px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid #26344E;
+  }
+  .screen.amber-mode .stepper { background: #92400E; border-bottom-color: #78350F; }
+  .screen.green-mode .stepper { background: #166534; border-bottom-color: #15803D; }
+
+  .step-pill {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #94A3B8;
+  }
+  .step-pill .num {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: #1E293B;
+    border: 2px solid #475569;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+  }
+  .step-pill.active { color: #FFFFFF; }
+  .step-pill.active .num { background: #0284C7; border-color: #7DD3FC; color: #FFFFFF; }
+  .step-pill.done { color: #86EFAC; }
+  .step-pill.done .num { background: #15803D; border-color: #4ADE80; color: #FFFFFF; }
+  .screen.amber-mode .step-pill { color: #FDE68A; }
+  .screen.amber-mode .step-pill.active .num { background: #111827; border-color: #FFFFFF; color: #FFB300; }
+
+  /* Body content */
+  .content {
+    flex: 1;
+    padding: 26px 30px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 18px;
+  }
+
+  /* Isolated Cancel button (Sears grid 1,1) */
+  .top-action-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .btn-cancel {
+    background: #991B1B;
+    color: #FFFFFF;
+    border: 2px solid #FCA5A5;
+    padding: 12px 22px;
+    border-radius: 10px;
+    font-size: 16px;
+    font-weight: 800;
+    cursor: pointer;
+    letter-spacing: 0.3px;
+  }
+  .btn-cancel:hover { background: #B91C1C; }
+
+  .card-info {
+    background: #162238;
+    border: 2px solid #334155;
+    border-radius: 14px;
+    padding: 18px 22px;
+  }
+  .btn-primary {
+    background: #15803D;
+    color: #FFFFFF;
+    border: 3px solid #86EFAC;
+    padding: 20px 28px;
+    border-radius: 14px;
+    font-size: 22px;
+    font-weight: 900;
+    cursor: pointer;
+    width: 100%;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.35);
+  }
+  .btn-primary:hover { background: #16A34A; }
+
+  .btn-secondary {
+    background: #0369A1;
+    color: #FFFFFF;
+    border: 2px solid #7DD3FC;
+    padding: 16px 24px;
+    border-radius: 12px;
+    font-size: 18px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  .footer-bar {
+    background: #0F172A;
+    border-top: 1px solid #1E293B;
+    padding: 12px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13px;
+    color: #CBD5E1;
+  }
+  .screen.amber-mode .footer-bar { background: #78350F; border-top-color: #451A03; color: #FEF3C7; }
+  .screen.green-mode .footer-bar { background: #052E16; border-top-color: #166534; color: #DCFCE7; }
+
+  .lang-badges { display: flex; gap: 10px; }
+  .lang-pill {
+    padding: 5px 12px;
+    border-radius: 20px;
+    background: #1E293B;
+    border: 1px solid #475569;
+    color: #F8FAFC;
+    font-weight: 700;
+    font-size: 12px;
+  }
+  .lang-pill.active { background: #0284C7; border-color: #7DD3FC; }
+
+  /* Card MI SVG container */
+  .mi-card-graphic {
+    width: 240px;
+    height: 148px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #065F46 0%, #0284C7 35%, #D97706 70%, #BE123C 100%);
+    border: 3px solid #FFFFFF;
+    position: relative;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    box-shadow: 0 12px 28px rgba(0,0,0,0.45);
+  }
+  .mi-card-graphic .mi-badge {
+    font-size: 26px;
+    font-weight: 900;
+    color: #FFFFFF;
+    text-shadow: 0 2px 4px rgba(0,0,0,0.4);
+  }
+  .mi-card-graphic .mi-sub {
+    font-size: 11px;
+    font-weight: 800;
+    color: #FFFFFF;
+    letter-spacing: 0.8px;
+    background: rgba(0,0,0,0.45);
+    padding: 4px 8px;
+    border-radius: 6px;
+    align-self: flex-start;
+  }
+  .nfc-pulse {
+    width: 310px;
+    height: 210px;
+    border-radius: 24px;
+    border: 4px dashed #38BDF8;
+    background: radial-gradient(circle, rgba(56,189,248,0.18) 0%, rgba(15,23,42,0.2) 72%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto;
+    position: relative;
+  }
+
+  /* Keypad & Quick buttons (RF-01: wide buttons, high spacing) */
+  .quick-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+  }
+  .btn-quick {
+    background: #F8FAFC;
+    color: #0F172A;
+    border: 3px solid #38BDF8;
+    border-radius: 12px;
+    padding: 18px 8px;
+    font-size: 26px;
+    font-weight: 900;
+    cursor: pointer;
+  }
+  .btn-quick:hover, .btn-quick.selected { background: #38BDF8; color: #0B1220; }
+
+  .keypad-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    max-width: 520px;
+    margin: 0 auto;
+    width: 100%;
+  }
+  .key-btn {
+    background: #1E293B;
+    color: #FFFFFF;
+    border: 2px solid #94A3B8;
+    border-radius: 12px;
+    height: 76px;
+    font-size: 28px;
+    font-weight: 800;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .key-btn:hover { background: #334155; border-color: #FFFFFF; }
+  .key-btn.del { background: #991B1B; border-color: #FCA5A5; font-size: 20px; }
+  .key-btn.ok { background: #15803D; border-color: #86EFAC; font-size: 22px; }
+
+  /* KPI Grid for Screen 3 */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+  .kpi-box {
+    background: #162238;
+    border-radius: 14px;
+    padding: 18px 14px;
+    text-align: center;
+    border: 3px solid #334155;
+  }
+  .kpi-box.target { border-color: #38BDF8; }
+  .kpi-box.inserted { border-color: #A78BFA; }
+  .kpi-box.remaining { border-color: #4ADE80; background: #0D2818; }
+  .kpi-label { font-size: 14px; font-weight: 800; color: #CBD5E1; letter-spacing: 0.5px; margin-bottom: 8px; }
+  .kpi-value { font-size: 40px; font-weight: 900; color: #FFFFFF; }
+  .kpi-box.target .kpi-value { color: #7DD3FC; }
+  .kpi-box.remaining .kpi-value { color: #4ADE80; }
+
+  .hw-sync-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+  .hw-pill {
+    background: #0F172A;
+    border: 2px solid #22C55E;
+    border-radius: 12px;
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .hw-pill.offline {
+    border-color: #EF4444;
+    background: #2A1215;
+  }
+  .led {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #22C55E;
+    box-shadow: 0 0 12px #22C55E;
+    flex-shrink: 0;
+  }
+  .hw-pill.offline .led {
+    background: #EF4444;
+    box-shadow: 0 0 12px #EF4444;
+  }
+
+  /* Alert Modal RF-03 */
+  .modal-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(2, 6, 23, 0.84);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 28px;
+    z-index: 20;
+  }
+  .modal-card {
+    background: #1E1B24;
+    border: 4px solid #EF4444;
+    border-radius: 18px;
+    padding: 30px;
+    width: 100%;
+    max-width: 620px;
+    text-align: center;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.75);
+  }
+  .audio-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px;
+    border-radius: 30px;
+    font-size: 14px;
+    font-weight: 800;
+  }
+
+  .sim-bar {
+    width: 780px;
+    max-width: 100%;
+    background: #1E293B;
+    border: 1px solid #475569;
+    border-radius: 12px;
+    padding: 12px 16px;
+    margin-bottom: 14px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .sim-bar.hidden { display: none; }
+  .sim-btn {
+    background: #334155;
+    color: #F8FAFC;
+    border: 1px solid #64748B;
+    border-radius: 8px;
+    padding: 7px 12px;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .sim-btn:hover { background: #0284C7; border-color: #7DD3FC; }
+  .sim-btn.active { background: #0284C7; border-color: #FFFFFF; }
+  .sim-btn.warn { background: #991B1B; border-color: #FCA5A5; }
+  .sim-btn.cash { background: #15803D; border-color: #86EFAC; }
+  .view { display: none; flex-direction: column; flex: 1; }
+  .view.active { display: flex; }
+</style>
+</head>
+<body>
+
+<div class="sim-bar" id="simBar">
+  <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+    <span style="font-size:12px; font-weight:800; color:#38BDF8; margin-right:4px;">NAVEGACIÓN RÁPIDA:</span>
+    <button class="sim-btn active" onclick="goStep(1)">1. Inicio</button>
+    <button class="sim-btn" onclick="goStep(2)">2. Monto</button>
+    <button class="sim-btn" onclick="goStep(3)">3. Efectivo</button>
+    <button class="sim-btn" onclick="goStep(4, true)">4. NFC (Ámbar)</button>
+    <button class="sim-btn" onclick="goStep(5)">5. Éxito</button>
+  </div>
+  <div style="display:flex; gap:6px; flex-wrap:wrap;">
+    <button class="sim-btn cash" onclick="insertCash(20)">+$20 Billete</button>
+    <button class="sim-btn cash" onclick="insertCash(10)">+$10 Moneda</button>
+    <button class="sim-btn warn" onclick="triggerReject()">Simular Rechazo (400 Hz)</button>
+    <button class="sim-btn" onclick="toggleCoins()">Toggle Monedero</button>
+    <button class="sim-btn" onclick="document.getElementById('simBar').classList.add('hidden')">Ocultar barra (Captura)</button>
+  </div>
+</div>
+
+<div class="kiosk-bezel">
+  <div class="screen" id="kioskScreen">
+    <!-- TOP BAR -->
+    <div class="topbar">
+      <div class="brand">
+        <div class="mi-logo">MI</div>
+        <div class="brand-text">
+          <div class="title">RED DE MOVILIDAD INTEGRADA — CDMX</div>
+          <div class="sub">Terminal Universal de Recarga POS (Metro • Metrobús • Cablebús • STE)</div>
+        </div>
+      </div>
+      <div class="meta-right">
+        <div>Terminal: <strong>MI-216002</strong> &nbsp;|&nbsp; v2.0</div>
+        <div>27 Nov 2026 &nbsp;•&nbsp; 19:20 h</div>
+      </div>
+    </div>
+    <div class="stepper" id="stepperBar"></div>
+
+    <!-- VIEW 1: INICIO -->
+    <div class="view active" id="view1">
+      <div class="content" style="justify-content: space-around; text-align: center;">
+        <div>
+          <h1 style="font-size: 38px; font-weight: 900; color: #FFFFFF; margin-bottom: 10px;">
+            BIENVENIDO A RECARGA DE TARJETA MI
+          </h1>
+          <p style="font-size: 20px; color: #CBD5E1; font-weight: 600;">
+            Coloque su Tarjeta de Movilidad Integrada en el lector luminoso inferior
+          </p>
+        </div>
+        <div class="nfc-pulse">
+          <div class="mi-card-graphic">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span class="mi-badge">MI</span>
+              <span style="font-size: 22px; color:#FFFFFF;">((•)) NFC</span>
+            </div>
+            <div class="mi-sub">TARJETA DE MOVILIDAD INTEGRADA • CDMX</div>
+          </div>
+        </div>
+        <div style="background: #3B0A0A; border: 4px solid #F87171; border-radius: 16px; padding: 22px 26px; text-align: left;">
+          <div style="display:flex; align-items:center; gap: 14px; margin-bottom: 8px;">
+            <span style="font-size: 34px; color: #FDE047;">⚠</span>
+            <span style="font-size: 25px; font-weight: 900; color: #FFFFFF;">
+              AVISO IMPORTANTE: ESTA CAJA NO ENTREGA CAMBIO
+            </span>
+          </div>
+          <p style="font-size: 18px; color: #FEE2E2; line-height: 1.4; font-weight: 600;">
+            En el siguiente paso podrá <strong>escribir el monto exacto</strong> que desea abonar y ver en tiempo real cuánto saldo falta por insertar.
+          </p>
+        </div>
+        <button class="btn-primary" onclick="goStep(2)">ENTENDIDO — INICIAR RECARGA DE SALDO</button>
+      </div>
+    </div>
+
+    <!-- VIEW 2: MONTO -->
+    <div class="view" id="view2">
+      <div class="content">
+        <div class="top-action-row">
+          <button class="btn-cancel" onclick="resetFlow()">✕ CANCELAR</button>
+          <div style="background:#162238; border:2px solid #38BDF8; border-radius:10px; padding:10px 20px; text-align:right;">
+            <span style="font-size:13px; color:#CBD5E1; font-weight:700; display:block;">SALDO ACTUAL EN TARJETA</span>
+            <span style="font-size:28px; color:#7DD3FC; font-weight:900;">$5.00 MXN</span>
+          </div>
+        </div>
+        <div style="text-align:center;">
+          <h1 style="font-size: 30px; font-weight: 900; color: #FFFFFF; margin-bottom: 10px;">
+            SELECCIONE O ESCRIBA EL MONTO A RECARGAR
+          </h1>
+          <div style="background:#0F172A; border:3px solid #4ADE80; border-radius:14px; padding:14px 24px; display:inline-block; min-width: 390px;">
+            <div style="font-size:14px; font-weight:800; color:#86EFAC; letter-spacing:0.6px;">MONTO DESEADO ($5 A $500 MXN)</div>
+            <div style="font-size:48px; font-weight:900; color:#FFFFFF;" id="displayAmount">$30.00 <span style="font-size:24px; color:#86EFAC;">MXN</span></div>
+          </div>
+        </div>
+        <div>
+          <div style="font-size:14px; font-weight:800; color:#CBD5E1; margin-bottom:8px;">ACCESOS RÁPIDOS:</div>
+          <div class="quick-grid">
+            <button class="btn-quick" onclick="setQuick(10)">$10</button>
+            <button class="btn-quick" onclick="setQuick(20)">$20</button>
+            <button class="btn-quick" onclick="setQuick(50)">$50</button>
+            <button class="btn-quick" onclick="setQuick(100)">$100</button>
+          </div>
+        </div>
+        <div class="keypad-grid">
+          <button class="key-btn" onclick="pressDigit('1')">1</button>
+          <button class="key-btn" onclick="pressDigit('2')">2</button>
+          <button class="key-btn" onclick="pressDigit('3')">3</button>
+          <button class="key-btn" onclick="pressDigit('4')">4</button>
+          <button class="key-btn" onclick="pressDigit('5')">5</button>
+          <button class="key-btn" onclick="pressDigit('6')">6</button>
+          <button class="key-btn" onclick="pressDigit('7')">7</button>
+          <button class="key-btn" onclick="pressDigit('8')">8</button>
+          <button class="key-btn" onclick="pressDigit('9')">9</button>
+          <button class="key-btn del" onclick="delDigit()">⌫ BORRAR</button>
+          <button class="key-btn" onclick="pressDigit('0')">0</button>
+          <button class="key-btn ok" onclick="confirmAmount()">✓ ACEPTAR</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- VIEW 3: EFECTIVO -->
+    <div class="view" id="view3">
+      <div class="content">
+        <div class="top-action-row">
+          <button class="btn-cancel" onclick="resetFlow()">✕ CANCELAR</button>
+          <div style="font-size:16px; font-weight:800; color:#FDE047; background:#3B2705; border:2px solid #F59E0B; padding:10px 16px; border-radius:10px;">
+            ⚠ Recuerde: esta caja NO entrega cambio
+          </div>
+        </div>
+        <div style="text-align:center;">
+          <h1 style="font-size: 32px; font-weight: 900; color: #FFFFFF; margin-bottom: 6px;">
+            INSERTE SU EFECTIVO EN LAS RANURAS ACTIVAS
+          </h1>
+          <p style="font-size: 17px; color: #CBD5E1; font-weight: 600;">
+            Mantenga su Tarjeta MI apoyada en el lector mientras inserta el dinero
+          </p>
+        </div>
+        <div class="kpi-grid">
+          <div class="kpi-box target">
+            <div class="kpi-label">MONTO OBJETIVO</div>
+            <div class="kpi-value" id="kpiTarget">$30.00</div>
+          </div>
+          <div class="kpi-box inserted">
+            <div class="kpi-label">INGRESADO</div>
+            <div class="kpi-value" id="kpiInserted">$0.00</div>
+          </div>
+          <div class="kpi-box remaining">
+            <div class="kpi-label">FALTA INSERTAR</div>
+            <div class="kpi-value" id="kpiRemaining">$30.00</div>
+          </div>
+        </div>
+        <div class="card-info">
+          <div style="display:flex; justify-content:space-between; font-size:16px; font-weight:800; margin-bottom:10px;">
+            <span id="cashProgLabel">Progreso del pago ($0.00 de $30.00)</span>
+            <span style="color:#4ADE80;" id="cashProgPct">0 %</span>
+          </div>
+          <div style="height:26px; background:#0B1220; border-radius:13px; border:2px solid #475569; overflow:hidden;">
+            <div id="cashProgBar" style="width:0%; height:100%; background:linear-gradient(90deg, #0284C7, #22C55E); transition:width 0.3s;"></div>
+          </div>
+        </div>
+        <div class="hw-sync-grid">
+          <div class="hw-pill">
+            <div class="led"></div>
+            <div>
+              <div style="font-size:17px; font-weight:900; color:#FFFFFF;">ACEPTADOR DE BILLETES: ACTIVO</div>
+              <div style="font-size:13.5px; color:#86EFAC; font-weight:700;">Acepta: $20, $50, $100, $200, $500</div>
+            </div>
+          </div>
+          <div class="hw-pill" id="coinHwPill">
+            <div class="led"></div>
+            <div>
+              <div style="font-size:17px; font-weight:900; color:#FFFFFF;" id="coinHwTitle">ACEPTADOR DE MONEDAS: ACTIVO</div>
+              <div style="font-size:13.5px; color:#86EFAC; font-weight:700;" id="coinHwSub">Acepta: $1, $2, $5, $10</div>
+            </div>
+          </div>
+        </div>
+        <button class="btn-primary" id="btnConfirmPay" onclick="startNfcWrite()" disabled style="background:#334155; border-color:#64748B; color:#CBD5E1; cursor:not-allowed;">
+          INSERTE $30.00 RESTANTES PARA CONFIRMAR ABONO
+        </button>
+      </div>
+    </div>
+
+    <!-- MODAL RECHAZO RF-03 -->
+    <div class="modal-overlay" id="rejectModal" style="display:none;">
+      <div class="modal-card">
+        <div style="margin-bottom: 14px;">
+          <span class="audio-badge" style="background:#7F1D1D; border:2px solid #FCA5A5; color:#FFFFFF;">
+            🔊 ALERTA SONORA INTERMITENTE: 400 Hz • 70 dB (≤ 0.3 s)
+          </span>
+        </div>
+        <div style="font-size: 56px; margin-bottom: 6px;">⚠</div>
+        <h2 style="font-size: 32px; font-weight: 900; color: #FCA5A5; margin-bottom: 12px;">
+          MONEDA NO RECONOCIDA / BILLETE DOBLADO
+        </h2>
+        <p style="font-size: 20px; color: #FFFFFF; line-height: 1.45; margin-bottom: 22px; font-weight: 600;">
+          El validador rechazó la última denominación insertada. Por favor, <strong>retírela de la bandeja inferior de devolución</strong> e intente con otra moneda o alise el billete.
+        </p>
+        <div style="background:#0F172A; border:3px dashed #F59E0B; border-radius:14px; padding:16px; margin-bottom:22px;">
+          <div style="font-size:32px; color:#FBBF24; font-weight:900;">⬇ &nbsp; BANDEJA INFERIOR DE DEVOLUCIÓN &nbsp; ⬇</div>
+          <div style="font-size:15px; color:#FDE68A; font-weight:700; margin-top:4px;">Su saldo ingresado permanece intacto y seguro.</div>
+        </div>
+        <button class="btn-primary" style="background:#D97706; border-color:#FDE68A; color:#111827;" onclick="document.getElementById('rejectModal').style.display='none'">
+          ENTENDIDO — CONTINUAR
+        </button>
+      </div>
+    </div>
+
+    <!-- VIEW 4: ESCRITURA NFC -->
+    <div class="view" id="view4">
+      <div class="content" style="justify-content: space-around; text-align: center;">
+        <div>
+          <div style="display:inline-block; background:#78350F; color:#FEF3C7; padding:8px 20px; border-radius:30px; font-size:15px; font-weight:900; margin-bottom:14px;">
+            BLOQUEO PREVENTIVO ACTIVO • PROCESANDO CHIP NFC
+          </div>
+          <h1 style="font-size: 54px; font-weight: 900; color: #111827; line-height: 1.08; margin-bottom: 12px;">
+            NO RETIRE SU TARJETA
+          </h1>
+          <p style="font-size: 24px; font-weight: 900; color: #451A03;">
+            HASTA ESCUCHAR EL PITIDO CONTINUO DE CONFIRMACIÓN (1000 Hz)
+          </p>
+        </div>
+        <div style="display:flex; align-items:center; justify-content:center; gap: 36px;">
+          <div style="width:170px; height:170px; border-radius:50%; background:#78350F; border:8px solid #FEF3C7; display:flex; flex-direction:column; align-items:center; justify-content:center;">
+            <span style="font-size:58px; font-weight:900; color:#FFFFFF; line-height:1;" id="nfcCount">3 s</span>
+            <span style="font-size:15px; font-weight:800; color:#FDE68A; text-transform:uppercase; margin-top:4px;">restantes</span>
+          </div>
+          <div class="mi-card-graphic" style="border-color:#111827;">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span class="mi-badge">MI</span>
+              <span style="font-size: 20px; color:#FFFFFF; font-weight:900;">GRABANDO...</span>
+            </div>
+            <div class="mi-sub" id="nfcAmtTag">+$30.00 MXN EN PROCESO</div>
+          </div>
+        </div>
+        <div style="background:#FEF3C7; border:3px solid #78350F; border-radius:16px; padding:22px 26px; text-align:left;">
+          <div style="display:flex; justify-content:space-between; font-size:19px; font-weight:900; color:#111827; margin-bottom:12px;">
+            <span id="nfcStageTxt">Etapa 3 de 3: Grabando nuevo saldo en chip NFC...</span>
+            <span id="nfcPctTxt">75 %</span>
+          </div>
+          <div style="height:30px; background:#FDE68A; border-radius:15px; border:2px solid #78350F; overflow:hidden; margin-bottom:16px;">
+            <div id="nfcBar" style="width:75%; height:100%; background:#15803D; transition:width 0.4s;"></div>
+          </div>
+          <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:10px; font-size:15px; font-weight:800;">
+            <div style="background:#DCFCE7; color:#14532D; padding:10px; border-radius:8px; text-align:center; border:2px solid #15803D;">✓ 1. Leyendo tarjeta</div>
+            <div style="background:#DCFCE7; color:#14532D; padding:10px; border-radius:8px; text-align:center; border:2px solid #15803D;">✓ 2. Validando pago</div>
+            <div style="background:#78350F; color:#FFFFFF; padding:10px; border-radius:8px; text-align:center; border:2px solid #451A03;">⟳ 3. Grabando saldo</div>
+          </div>
+        </div>
+        <div style="background:#D97706; border:3px solid #78350F; border-radius:12px; padding:16px; font-size:17px; font-weight:900; color:#111827;">
+          🔒 CONTROLES BLOQUEADOS TEMPORALMENTE PARA PROTEGER SU SALDO
+        </div>
+      </div>
+    </div>
+
+    <!-- VIEW 5: CONFIRMACIÓN -->
+    <div class="view" id="view5">
+      <div class="content" style="justify-content: space-around; text-align: center;">
+        <div>
+          <div style="margin-bottom: 14px;">
+            <span class="audio-badge" style="background:#052E16; border:2px solid #86EFAC; color:#86EFAC;">
+              🔊 PITIDO CONTINUO DE CONFIRMACIÓN: 1000 Hz • 70 dB
+            </span>
+          </div>
+          <div style="width:110px; height:110px; border-radius:50%; background:#22C55E; border:6px solid #FFFFFF; display:flex; align-items:center; justify-content:center; margin:0 auto 14px; font-size:62px; font-weight:900; color:#052E16;">✓</div>
+          <h1 style="font-size: 46px; font-weight: 900; color: #FFFFFF; margin-bottom: 8px;">¡RECARGA EXITOSA!</h1>
+          <p style="font-size: 28px; font-weight: 900; color: #BBF7D0; background:#052E16; display:inline-block; padding:10px 26px; border-radius:12px; border:2px solid #4ADE80;">
+            YA PUEDE RETIRAR SU TARJETA
+          </p>
+        </div>
+        <div style="background:#052E16; border:3px solid #4ADE80; border-radius:16px; padding:24px 32px; max-width:560px; width:100%; margin:0 auto;">
+          <div style="display:flex; justify-content:space-between; font-size:20px; color:#DCFCE7; margin-bottom:10px; font-weight:600;">
+            <span>Saldo anterior:</span><span>$5.00 MXN</span>
+          </div>
+          <div style="display:flex; justify-content:space-between; font-size:20px; color:#86EFAC; margin-bottom:14px; font-weight:800; border-bottom:2px solid #166534; padding-bottom:12px;">
+            <span>Monto abonado:</span><span id="finalAdded">+$30.00 MXN</span>
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:baseline;">
+            <span style="font-size:22px; font-weight:900; color:#FFFFFF;">NUEVO SALDO TOTAL:</span>
+            <span style="font-size:44px; font-weight:900; color:#4ADE80;" id="finalTotal">$35.00 MXN</span>
+          </div>
+        </div>
+        <div style="background:#166534; border:2px solid #86EFAC; border-radius:12px; padding:14px 20px; font-size:18px; font-weight:800; color:#FFFFFF;">
+          🧾 TOMA TU TICKET EN LA RANURA INFERIOR (OPCIONAL)
+        </div>
+        <button class="btn-primary" style="background:#FFFFFF; color:#14532D; border-color:#86EFAC;" onclick="resetFlow()">
+          FINALIZAR Y VOLVER AL INICIO
+        </button>
+      </div>
+    </div>
+
+    
+    <div class="footer-bar">
+      <div>Contraste WCAG AAA (≥ 7:1) • Interfaz Ergonómica POS v2.0</div>
+      <div class="lang-badges">
+        <span class="lang-pill active">ES</span>
+        <span class="lang-pill">EN</span>
+        <span class="lang-pill">FR</span>
+      </div>
+    </div>
+    
+  </div>
+</div>
+
+<script>
+  const INITIAL_BALANCE = 5;
+  let targetAmount = 30;
+  let insertedAmount = 0;
+  let coinsActive = true;
+  let nfcTimer = null;
+
+  function playTone(freq, durationMs, pulses=1) {
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      for (let p = 0; p < pulses; p++) {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = freq;
+        gain.gain.value = 0.2;
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        const start = ctx.currentTime + p * (durationMs / 1000 + 0.12);
+        osc.start(start);
+        osc.stop(start + durationMs / 1000);
+      }
+    } catch(e) {}
+  }
+
+  function renderStepper(stepIdx) {
+    const names = ["Inicio", "Monto", "Efectivo", "Escritura NFC", "Listo"];
+    let html = "";
+    names.forEach((n, idx) => {
+      const i = idx + 1;
+      const cls = i < stepIdx ? "done" : (i === stepIdx ? "active" : "");
+      const sym = i < stepIdx ? "✓" : i;
+      html += `<div class="step-pill ${cls}"><span class="num">${sym}</span><span>${n}</span></div>`;
+    });
+    document.getElementById("stepperBar").innerHTML = html;
+  }
+
+  function goStep(step, staticMode=false) {
+    clearInterval(nfcTimer);
+    document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+    document.getElementById("view" + step).classList.add("active");
+    const scr = document.getElementById("kioskScreen");
+    scr.classList.remove("amber-mode", "green-mode");
+    if (step === 4) scr.classList.add("amber-mode");
+    if (step === 5) scr.classList.add("green-mode");
+    renderStepper(step);
+    updateCashUI();
+    if (step === 4 && staticMode) {
+      document.getElementById("nfcCount").textContent = "2 s";
+      document.getElementById("nfcBar").style.width = "75%";
+      document.getElementById("nfcPctTxt").textContent = "75 %";
+    }
+    if (step === 5) {
+      document.getElementById("finalAdded").textContent = "+$" + targetAmount.toFixed(2) + " MXN";
+      document.getElementById("finalTotal").textContent = "$" + (INITIAL_BALANCE + targetAmount).toFixed(2) + " MXN";
+    }
+  }
+
+  function setQuick(val) {
+    targetAmount = val;
+    document.getElementById("displayAmount").innerHTML = "$" + targetAmount.toFixed(2) + ' <span style="font-size:24px; color:#86EFAC;">MXN</span>';
+  }
+
+  function pressDigit(d) {
+    let s = String(targetAmount === 30 && insertedAmount === 0 ? d : String(targetAmount) + d);
+    let num = parseInt(s, 10);
+    if (num > 500) num = 500;
+    targetAmount = num;
+    document.getElementById("displayAmount").innerHTML = "$" + targetAmount.toFixed(2) + ' <span style="font-size:24px; color:#86EFAC;">MXN</span>';
+  }
+
+  function delDigit() {
+    let s = String(targetAmount);
+    s = s.length > 1 ? s.slice(0, -1) : "0";
+    targetAmount = parseInt(s, 10);
+    document.getElementById("displayAmount").innerHTML = "$" + targetAmount.toFixed(2) + ' <span style="font-size:24px; color:#86EFAC;">MXN</span>';
+  }
+
+  function confirmAmount() {
+    if (targetAmount < 5) targetAmount = 5;
+    insertedAmount = 0;
+    goStep(3);
+  }
+
+  function insertCash(val) {
+    if (!document.getElementById("view3").classList.contains("active")) goStep(3);
+    insertedAmount += val;
+    updateCashUI();
+  }
+
+  function updateCashUI() {
+    const rem = Math.max(0, targetAmount - insertedAmount);
+    const pct = Math.min(100, Math.round((insertedAmount / Math.max(1, targetAmount)) * 100));
+    document.getElementById("kpiTarget").textContent = "$" + targetAmount.toFixed(2);
+    document.getElementById("kpiInserted").textContent = "$" + insertedAmount.toFixed(2);
+    document.getElementById("kpiRemaining").textContent = "$" + rem.toFixed(2);
+    document.getElementById("cashProgLabel").textContent = `Progreso del pago ($${insertedAmount.toFixed(2)} de $${targetAmount.toFixed(2)})`;
+    document.getElementById("cashProgPct").textContent = pct + " %";
+    document.getElementById("cashProgBar").style.width = pct + "%";
+    const btn = document.getElementById("btnConfirmPay");
+    if (rem === 0 && targetAmount >= 5) {
+      btn.disabled = false;
+      btn.style.background = "#15803D";
+      btn.style.borderColor = "#86EFAC";
+      btn.style.color = "#FFFFFF";
+      btn.style.cursor = "pointer";
+      btn.textContent = "✓ CONFIRMAR Y ABONAR $" + targetAmount.toFixed(2) + " MXN";
+    } else {
+      btn.disabled = true;
+      btn.style.background = "#334155";
+      btn.style.borderColor = "#64748B";
+      btn.style.color = "#CBD5E1";
+      btn.style.cursor = "not-allowed";
+      btn.textContent = "INSERTE $" + rem.toFixed(2) + " RESTANTES PARA CONFIRMAR ABONO";
+    }
+  }
+
+  function triggerReject() {
+    if (!document.getElementById("view3").classList.contains("active")) goStep(3);
+    document.getElementById("rejectModal").style.display = "flex";
+    playTone(400, 180, 2);
+  }
+
+  function toggleCoins() {
+    coinsActive = !coinsActive;
+    const pill = document.getElementById("coinHwPill");
+    if (coinsActive) {
+      pill.classList.remove("offline");
+      document.getElementById("coinHwTitle").textContent = "ACEPTADOR DE MONEDAS: ACTIVO";
+      document.getElementById("coinHwSub").textContent = "Acepta: $1, $2, $5, $10";
+      document.getElementById("coinHwSub").style.color = "#86EFAC";
+    } else {
+      pill.classList.add("offline");
+      document.getElementById("coinHwTitle").textContent = "ACEPTADOR DE MONEDAS: FUERA DE SERVICIO";
+      document.getElementById("coinHwSub").textContent = "Use únicamente billetes en esta terminal";
+      document.getElementById("coinHwSub").style.color = "#FCA5A5";
+    }
+  }
+
+  function startNfcWrite() {
+    goStep(4, false);
+    document.getElementById("nfcAmtTag").textContent = "+$" + targetAmount.toFixed(2) + " MXN EN PROCESO";
+    let secs = 3;
+    document.getElementById("nfcCount").textContent = secs + " s";
+    document.getElementById("nfcBar").style.width = "33%";
+    document.getElementById("nfcPctTxt").textContent = "33 %";
+    nfcTimer = setInterval(() => {
+      secs--;
+      if (secs === 2) {
+        document.getElementById("nfcCount").textContent = "2 s";
+        document.getElementById("nfcBar").style.width = "66%";
+        document.getElementById("nfcPctTxt").textContent = "66 %";
+      } else if (secs === 1) {
+        document.getElementById("nfcCount").textContent = "1 s";
+        document.getElementById("nfcBar").style.width = "92%";
+        document.getElementById("nfcPctTxt").textContent = "92 %";
+      } else {
+        clearInterval(nfcTimer);
+        playTone(1000, 450, 1);
+        goStep(5);
+      }
+    }, 1000);
+  }
+
+  function resetFlow() {
+    targetAmount = 30;
+    insertedAmount = 0;
+    document.getElementById("rejectModal").style.display = "none";
+    goStep(1);
+  }
+
+  renderStepper(1);
+</script>
+</body>
+</html>

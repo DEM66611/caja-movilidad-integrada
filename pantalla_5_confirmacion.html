@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pantalla 5 - Confirmación Exitosa | POS MI v2.0</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
+    background: #111827;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    color: #F8FAFC;
+  }
+  .kiosk-bezel {
+    width: 780px;
+    max-width: 100%;
+    background: #1F2937;
+    border-radius: 22px;
+    padding: 18px;
+    box-shadow: 0 25px 60px rgba(0,0,0,0.65), inset 0 1px 1px rgba(255,255,255,0.12);
+    border: 2px solid #374151;
+  }
+  .screen {
+    width: 100%;
+    min-height: 920px;
+    background: #0B1220;
+    border-radius: 14px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    border: 2px solid #1E293B;
+  }
+  .screen.amber-mode {
+    background: #FFB300;
+    color: #111827;
+    border-color: #92400E;
+  }
+  .screen.green-mode {
+    background: #14532D;
+    color: #FFFFFF;
+    border-color: #22C55E;
+  }
+  /* Top System Bar */
+  .topbar {
+    background: #0F172A;
+    border-bottom: 3px solid #0EA5E9;
+    padding: 14px 22px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .screen.amber-mode .topbar {
+    background: #78350F;
+    border-bottom-color: #451A03;
+    color: #FFFFFF;
+  }
+  .screen.green-mode .topbar {
+    background: #052E16;
+    border-bottom-color: #4ADE80;
+    color: #FFFFFF;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .mi-logo {
+    width: 46px;
+    height: 46px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #10B981, #0284C7, #F59E0B, #E11D48);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    font-size: 20px;
+    color: #FFFFFF;
+    letter-spacing: -1px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.4);
+    border: 2px solid #FFFFFF;
+  }
+  .brand-text .title {
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: 0.4px;
+    color: #FFFFFF;
+  }
+  .brand-text .sub {
+    font-size: 12px;
+    color: #CBD5E1;
+    font-weight: 600;
+  }
+  .meta-right {
+    text-align: right;
+    font-size: 12.5px;
+    color: #E2E8F0;
+    line-height: 1.35;
+  }
+  .meta-right strong { color: #38BDF8; font-size: 13.5px; }
+  .screen.amber-mode .meta-right strong { color: #FDE68A; }
+  .screen.green-mode .meta-right strong { color: #86EFAC; }
+
+  /* Stepper Bar */
+  .stepper {
+    background: #162033;
+    padding: 12px 22px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid #26344E;
+  }
+  .screen.amber-mode .stepper { background: #92400E; border-bottom-color: #78350F; }
+  .screen.green-mode .stepper { background: #166534; border-bottom-color: #15803D; }
+
+  .step-pill {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #94A3B8;
+  }
+  .step-pill .num {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: #1E293B;
+    border: 2px solid #475569;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+  }
+  .step-pill.active { color: #FFFFFF; }
+  .step-pill.active .num { background: #0284C7; border-color: #7DD3FC; color: #FFFFFF; }
+  .step-pill.done { color: #86EFAC; }
+  .step-pill.done .num { background: #15803D; border-color: #4ADE80; color: #FFFFFF; }
+  .screen.amber-mode .step-pill { color: #FDE68A; }
+  .screen.amber-mode .step-pill.active .num { background: #111827; border-color: #FFFFFF; color: #FFB300; }
+
+  /* Body content */
+  .content {
+    flex: 1;
+    padding: 26px 30px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 18px;
+  }
+
+  /* Isolated Cancel button (Sears grid 1,1) */
+  .top-action-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .btn-cancel {
+    background: #991B1B;
+    color: #FFFFFF;
+    border: 2px solid #FCA5A5;
+    padding: 12px 22px;
+    border-radius: 10px;
+    font-size: 16px;
+    font-weight: 800;
+    cursor: pointer;
+    letter-spacing: 0.3px;
+  }
+  .btn-cancel:hover { background: #B91C1C; }
+
+  .card-info {
+    background: #162238;
+    border: 2px solid #334155;
+    border-radius: 14px;
+    padding: 18px 22px;
+  }
+  .btn-primary {
+    background: #15803D;
+    color: #FFFFFF;
+    border: 3px solid #86EFAC;
+    padding: 20px 28px;
+    border-radius: 14px;
+    font-size: 22px;
+    font-weight: 900;
+    cursor: pointer;
+    width: 100%;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.35);
+  }
+  .btn-primary:hover { background: #16A34A; }
+
+  .btn-secondary {
+    background: #0369A1;
+    color: #FFFFFF;
+    border: 2px solid #7DD3FC;
+    padding: 16px 24px;
+    border-radius: 12px;
+    font-size: 18px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  .footer-bar {
+    background: #0F172A;
+    border-top: 1px solid #1E293B;
+    padding: 12px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13px;
+    color: #CBD5E1;
+  }
+  .screen.amber-mode .footer-bar { background: #78350F; border-top-color: #451A03; color: #FEF3C7; }
+  .screen.green-mode .footer-bar { background: #052E16; border-top-color: #166534; color: #DCFCE7; }
+
+  .lang-badges { display: flex; gap: 10px; }
+  .lang-pill {
+    padding: 5px 12px;
+    border-radius: 20px;
+    background: #1E293B;
+    border: 1px solid #475569;
+    color: #F8FAFC;
+    font-weight: 700;
+    font-size: 12px;
+  }
+  .lang-pill.active { background: #0284C7; border-color: #7DD3FC; }
+
+  /* Card MI SVG container */
+  .mi-card-graphic {
+    width: 240px;
+    height: 148px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #065F46 0%, #0284C7 35%, #D97706 70%, #BE123C 100%);
+    border: 3px solid #FFFFFF;
+    position: relative;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    box-shadow: 0 12px 28px rgba(0,0,0,0.45);
+  }
+  .mi-card-graphic .mi-badge {
+    font-size: 26px;
+    font-weight: 900;
+    color: #FFFFFF;
+    text-shadow: 0 2px 4px rgba(0,0,0,0.4);
+  }
+  .mi-card-graphic .mi-sub {
+    font-size: 11px;
+    font-weight: 800;
+    color: #FFFFFF;
+    letter-spacing: 0.8px;
+    background: rgba(0,0,0,0.45);
+    padding: 4px 8px;
+    border-radius: 6px;
+    align-self: flex-start;
+  }
+  .nfc-pulse {
+    width: 310px;
+    height: 210px;
+    border-radius: 24px;
+    border: 4px dashed #38BDF8;
+    background: radial-gradient(circle, rgba(56,189,248,0.18) 0%, rgba(15,23,42,0.2) 72%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto;
+    position: relative;
+  }
+
+  /* Keypad & Quick buttons (RF-01: wide buttons, high spacing) */
+  .quick-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+  }
+  .btn-quick {
+    background: #F8FAFC;
+    color: #0F172A;
+    border: 3px solid #38BDF8;
+    border-radius: 12px;
+    padding: 18px 8px;
+    font-size: 26px;
+    font-weight: 900;
+    cursor: pointer;
+  }
+  .btn-quick:hover, .btn-quick.selected { background: #38BDF8; color: #0B1220; }
+
+  .keypad-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    max-width: 520px;
+    margin: 0 auto;
+    width: 100%;
+  }
+  .key-btn {
+    background: #1E293B;
+    color: #FFFFFF;
+    border: 2px solid #94A3B8;
+    border-radius: 12px;
+    height: 76px;
+    font-size: 28px;
+    font-weight: 800;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .key-btn:hover { background: #334155; border-color: #FFFFFF; }
+  .key-btn.del { background: #991B1B; border-color: #FCA5A5; font-size: 20px; }
+  .key-btn.ok { background: #15803D; border-color: #86EFAC; font-size: 22px; }
+
+  /* KPI Grid for Screen 3 */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+  .kpi-box {
+    background: #162238;
+    border-radius: 14px;
+    padding: 18px 14px;
+    text-align: center;
+    border: 3px solid #334155;
+  }
+  .kpi-box.target { border-color: #38BDF8; }
+  .kpi-box.inserted { border-color: #A78BFA; }
+  .kpi-box.remaining { border-color: #4ADE80; background: #0D2818; }
+  .kpi-label { font-size: 14px; font-weight: 800; color: #CBD5E1; letter-spacing: 0.5px; margin-bottom: 8px; }
+  .kpi-value { font-size: 40px; font-weight: 900; color: #FFFFFF; }
+  .kpi-box.target .kpi-value { color: #7DD3FC; }
+  .kpi-box.remaining .kpi-value { color: #4ADE80; }
+
+  .hw-sync-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+  .hw-pill {
+    background: #0F172A;
+    border: 2px solid #22C55E;
+    border-radius: 12px;
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .hw-pill.offline {
+    border-color: #EF4444;
+    background: #2A1215;
+  }
+  .led {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #22C55E;
+    box-shadow: 0 0 12px #22C55E;
+    flex-shrink: 0;
+  }
+  .hw-pill.offline .led {
+    background: #EF4444;
+    box-shadow: 0 0 12px #EF4444;
+  }
+
+  /* Alert Modal RF-03 */
+  .modal-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(2, 6, 23, 0.84);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 28px;
+    z-index: 20;
+  }
+  .modal-card {
+    background: #1E1B24;
+    border: 4px solid #EF4444;
+    border-radius: 18px;
+    padding: 30px;
+    width: 100%;
+    max-width: 620px;
+    text-align: center;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.75);
+  }
+  .audio-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px;
+    border-radius: 30px;
+    font-size: 14px;
+    font-weight: 800;
+  }
+</style>
+</head>
+<body>
+  <div class="kiosk-bezel">
+    <div class="screen green-mode">
+      
+    <div class="topbar">
+      <div class="brand">
+        <div class="mi-logo">MI</div>
+        <div class="brand-text">
+          <div class="title">RED DE MOVILIDAD INTEGRADA — CDMX</div>
+          <div class="sub">Terminal Universal de Recarga POS (Metro • Metrobús • Cablebús • STE)</div>
+        </div>
+      </div>
+      <div class="meta-right">
+        <div>Terminal: <strong>MI-216002</strong> &nbsp;|&nbsp; v2.0</div>
+        <div>27 Nov 2026 &nbsp;•&nbsp; 19:20 h</div>
+      </div>
+    </div>
+    <div class="stepper">
+      <div class="step-pill done"><span class="num">✓</span><span>Inicio</span></div><div class="step-pill done"><span class="num">✓</span><span>Monto</span></div><div class="step-pill done"><span class="num">✓</span><span>Efectivo</span></div><div class="step-pill done"><span class="num">✓</span><span>Escritura NFC</span></div><div class="step-pill active"><span class="num">5</span><span>Listo</span></div>
+    </div>
+    
+  <div class="content" style="justify-content: space-around; text-align: center;">
+    <div>
+      <div style="margin-bottom: 14px;">
+        <span class="audio-badge" style="background:#052E16; border:2px solid #86EFAC; color:#86EFAC;">
+          🔊 PITIDO CONTINUO DE CONFIRMACIÓN: 1000 Hz • 70 dB
+        </span>
+      </div>
+      <div style="width:110px; height:110px; border-radius:50%; background:#22C55E; border:6px solid #FFFFFF; display:flex; align-items:center; justify-content:center; margin:0 auto 14px; font-size:62px; font-weight:900; color:#052E16; box-shadow:0 10px 26px rgba(0,0,0,0.35);">
+        ✓
+      </div>
+      <h1 style="font-size: 46px; font-weight: 900; color: #FFFFFF; margin-bottom: 8px;">
+        ¡RECARGA EXITOSA!
+      </h1>
+      <p style="font-size: 28px; font-weight: 900; color: #BBF7D0; background:#052E16; display:inline-block; padding:10px 26px; border-radius:12px; border:2px solid #4ADE80;">
+        YA PUEDE RETIRAR SU TARJETA
+      </p>
+    </div>
+
+    <div style="background:#052E16; border:3px solid #4ADE80; border-radius:16px; padding:24px 32px; max-width:560px; width:100%; margin:0 auto;">
+      <div style="display:flex; justify-content:space-between; font-size:20px; color:#DCFCE7; margin-bottom:10px; font-weight:600;">
+        <span>Saldo anterior:</span>
+        <span>$5.00 MXN</span>
+      </div>
+      <div style="display:flex; justify-content:space-between; font-size:20px; color:#86EFAC; margin-bottom:14px; font-weight:800; border-bottom:2px solid #166534; padding-bottom:12px;">
+        <span>Monto abonado:</span>
+        <span>+$30.00 MXN</span>
+      </div>
+      <div style="display:flex; justify-content:space-between; align-items:baseline;">
+        <span style="font-size:22px; font-weight:900; color:#FFFFFF;">NUEVO SALDO TOTAL:</span>
+        <span style="font-size:44px; font-weight:900; color:#4ADE80;">$35.00 MXN</span>
+      </div>
+    </div>
+
+    <div style="background:#166534; border:2px solid #86EFAC; border-radius:12px; padding:14px 20px; font-size:18px; font-weight:800; color:#FFFFFF;">
+      🧾 TOMA TU TICKET EN LA RANURA INFERIOR (OPCIONAL)
+    </div>
+
+    <button class="btn-primary" style="background:#FFFFFF; color:#14532D; border-color:#86EFAC;">
+      FINALIZAR Y VOLVER AL INICIO
+    </button>
+  </div>
+
+    <div class="footer-bar">
+      <div>RF-06 y RNF-04: Confirmación cromática verde (#2E7D32) y señal sonora 1000 Hz</div>
+      <div class="lang-badges">
+        <span class="lang-pill active">ES</span>
+        <span class="lang-pill">EN</span>
+        <span class="lang-pill">FR</span>
+      </div>
+    </div>
+    
+    </div>
+  </div>
+</body>
+</html>
